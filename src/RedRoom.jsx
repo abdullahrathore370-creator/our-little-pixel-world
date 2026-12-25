@@ -11,7 +11,8 @@ const MOVES = {
   trap: { her: hop, him: move('none', 'rotate(90deg)', 'rotate(90deg)', 'rotate(90deg)', 'none') },
 }
 
-const BASE = '/assets/characters/GandalfHardcore Character Asset Pack/'
+const BASE = `${import.meta.env.BASE_URL}assets/characters/GandalfHardcore Character Asset Pack/`
+
 const url = (file) => `url("${encodeURI(BASE + file)}")`
 
 // Layers are listed bottom to top. Change a filename to change the outfit.
@@ -182,8 +183,14 @@ const css = `
 .rr-her{left:27%} .rr-him{left:73%}
 .rr-sprite{position:absolute;left:-40px;bottom:0;width:80px;height:64px;
   transform-origin:50% 100%;scale:4}
-.rr-sprite i{position:absolute;inset:0;background-repeat:no-repeat;
-  background-position:0 0;image-rendering:pixelated}
+.rr-sprite i{
+  position:absolute;
+  inset:0;
+  background-repeat:no-repeat;
+  background-position:0 0;
+  background-size:800px 448px;
+  image-rendering:pixelated;
+}
 .rr-say{background:#fff4e0;color:#5e1230;padding:10px;min-height:44px}
 .rr-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding-bottom:6px}
 .rr-fx{position:absolute;top:18%;left:0;right:0;font-size:36px;color:#ffe98a;

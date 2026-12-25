@@ -1,166 +1,8 @@
-
-import { useEffect, useRef, useState } from 'react'
-
-const BASE = `${import.meta.env.BASE_URL}assets/characters/GandalfHardcore Character Asset Pack/`
-
-const AYESHA = [
-  'Character skin colors/Female Skin1.png',
-  'Female Clothing/Boots.png',
-  'Female Clothing/Skirt.png',
-  'Female Clothing/Corset.png',
-  'Female Hair/Female Hair1.png',
-]
-
-const TICHU = [
-  'Character skin colors/Male Skin1.png',
-  'Male Clothing/Pants.png',
-  'Male Clothing/Shoes.png',
-  'Male Clothing/Shirt.png',
-  'Male Hair/Male Hair1.png',
-]
-
-function loadImage(file) {
-  return new Promise((resolve, reject) => {
-    const img = new Image()
-    img.onload = () => resolve(img)
-    img.onerror = () => reject(new Error(`Could not load ${file}`))
-    img.src = encodeURI(BASE + file)
-  })
-}
-
-async function loadCharacter(files) {
-  return Promise.all(files.map(loadImage))
-}
-
-function drawCharacter(ctx, images, x, y, flip = false) {
-  ctx.save()
-  if (flip) {
-    ctx.translate(x + 240, 0)
-    ctx.scale(-1, 1)
-    x = 0
-  }
-
-  images.forEach((img, index) => {
-    ctx.filter = index === images.length - 1
-      ? 'brightness(.28) saturate(.5)'
-      : 'none'
-
-    // Each sprite frame is 80 × 64.
-    ctx.drawImage(img, 0, 0, 80, 64, x, y, 240, 192)
-  })
-
-  ctx.restore()
-  ctx.filter = 'none'
-}
-
-function pixelText(ctx, text, x, y, size, color) {
-  ctx.font = `bold ${size}px monospace`
-  ctx.textAlign = 'center'
-  ctx.fillStyle = color
-  ctx.fillText(text, x, y)
-}
-
-async function paint(canvas) {
-  const [her, him] = await Promise.all([
-    loadCharacter(AYESHA),
-    loadCharacter(TICHU),
-  ])
-
-  const ctx = canvas.getContext('2d')
-  const W = 720
-  const H = 720
-
-  ctx.imageSmoothingEnabled = false
-
-  // Background
-  ctx.fillStyle = '#fff0dc'
-  ctx.fillRect(0, 0, W, H)
-
-  // Sky
-  ctx.fillStyle = '#f5c2d7'
-  ctx.fillRect(20, 20, 680, 450)
-
-  // Ground
-  ctx.fillStyle = '#b9dca4'
-  ctx.fillRect(20, 470, 680, 220)
-
-  // Decorative border
-  ctx.strokeStyle = '#672444'
-  ctx.lineWidth = 12
-  ctx.strokeRect(12, 12, 696, 696)
-
-  // Pixel confetti
-  const confetti = ['#c92f52', '#ffe98a', '#ffffff', '#a98ad8']
-  for (let i = 0; i < 90; i++) {
-    ctx.fillStyle = confetti[i % confetti.length]
-    ctx.fillRect((i * 83) % 680 + 20, (i * 47) % 440 + 20, 8, 8)
-  }
-
-  // Birthday banner
-  ctx.fillStyle = '#fff4e0'
-  ctx.fillRect(75, 55, 570, 110)
-  ctx.strokeStyle = '#672444'
-  ctx.lineWidth = 5
-  ctx.strokeRect(75, 55, 570, 110)
-
-  pixelText(ctx, 'HAPPY BIRTHDAY', 360, 103, 36, '#672444')
-  pixelText(ctx, 'AYESHA!', 360, 143,  thirty(), '#c92f52')
-
-  // Characters
-  drawCharacter(ctx, her, 105, 260)
-  drawCharacter(ctx, him, 375, 260, true)
-
-  // Character nameplates
-  ctx.fillStyle = '#fff4e0'
-  ctx.fillRect(100, 465, 250, 45)
-  ctx.fillRect(370, 465, 250, 45)
-
-  pixelText(ctx, 'KUCHUPUCHU', 225, 496, 21, '#672444')
-  pixelText(ctx, 'TICHU', 495, 496, 21, '#672444')
-
-  // Baby lion
-  drawLion(ctx, 320, 520)
-
-  // Footer
-  pixelText(ctx, 'OUR LITTLE PIXEL WORLD', 360, 665, 24, '#672444')
-}
-
-function thirty() {
-  return 38
-}
-
-function drawLion(ctx, x, y) {
-  const rows = [
-    '..mmmmmm..',
-    '.mmffffmm.',
-    'mmffffffmm',
-    'mmfkffkfmm',
-    'mmffffffmm',
-    'mmfffkfffm',
-    '.mmffffmm.',
-    '..mmmmmm..',
-    '...ffff...',
-    '..ff..ff..',
-  ]
-
-  const colors = {
-    m: '#b9652b',
-    f: '#ffd57a',
-    k: '#2b0614',
-  }
-
-  rows.forEach((row, rowIndex) => {
-    [...row].forEach((char, colIndex) => {
-      if (colors[char]) {
-        ctx.fillStyle = colors[char]
-        ctx.fillRect(x + colIndex * 9, y + rowIndex * 9, 9, 9)
-      }
-    })
-  })
-}
-
+import { useState } from 'react'
 
 export function Surprise({ onBack }) {
+  const [celebrating, setCelebrating] = useState(false)
+
   const portrait = `${import.meta.env.BASE_URL}assets/birthday/couple-portrait.png`
 
   const quizDone = localStorage.getItem('quiz-done') === '1'
@@ -229,11 +71,9 @@ export function Surprise({ onBack }) {
         .ex .hearts {
           font-size: 25px;
           letter-spacing: 10px;
-          animation: heartFloat 1.5s ease-in-out infinite alternate;
         }
         .ex .party {
           font-size: 30px;
-          animation: partyPop .6s ease-in-out infinite alternate;
         }
         .ex .wish {
           background: #fff0dc;
@@ -241,32 +81,20 @@ export function Surprise({ onBack }) {
           padding: 15px;
           max-width: 340px;
           line-height: 1.8;
-          animation: appear .5s ease-out;
-        }
-        @keyframes heartFloat {
-          from { transform: translateY(0); }
-          to { transform: translateY(-9px); }
-        }
-        @keyframes partyPop {
-          from { transform: scale(.9) rotate(-5deg); }
-          to { transform: scale(1.1) rotate(5deg); }
-        }
-        @keyframes appear {
-          from { opacity: 0; transform: translateY(12px); }
-          to { opacity: 1; transform: translateY(0); }
         }
       `}</style>
 
-      <button onClick={onBack}>← BACK</button>
+      <button onClick={onBack}>← BACK TO OUR WORLD</button>
 
       {open ? (
         <>
-          <div className="hearts">♥ ✦ ♥ ✦ ♥</div>
-
           <h1>HAPPY BIRTHDAY, AYESHA!</h1>
 
+          <div className="hearts">♥ ♥ ♥</div>
+
           <p className="birthday-message">
-            Mera Kuchupuchu,<br />
+            Mera Kuchupuchu,
+            <br />
             mera ganda paru babu ❤️
           </p>
 
@@ -287,7 +115,7 @@ export function Surprise({ onBack }) {
           </p>
 
           <button onClick={() => setCelebrating(!celebrating)}>
-            {celebrating ? 'CELEBRATE AGAIN! ✨' : 'TAP FOR A LITTLE SURPRISE 🎁'}
+            {celebrating ? 'CELEBRATE AGAIN! ✨' : 'TAP FOR A LITTLE SURPRISE 🎉'}
           </button>
 
           {celebrating && (
@@ -312,7 +140,10 @@ export function Surprise({ onBack }) {
       ) : (
         <>
           <h1>YOUR LITTLE SURPRISE</h1>
-          <p>Complete the Relationship Arcade and Secret Red Room to unlock your surprise.</p>
+          <p>
+            Complete the Relationship Arcade and Secret Red Room to unlock
+            your surprise.
+          </p>
         </>
       )}
     </section>

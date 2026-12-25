@@ -1,3 +1,4 @@
+
 import RedRoom from './RedRoom'
 import { Surprise } from './Extras'
 import { useState } from 'react'
@@ -6,7 +7,6 @@ import './App.css'
 const destinations = [
   { icon: '💕', name: 'Relationship Arcade', detail: 'How well do you know us?', color: 'pink' },
   { icon: '🎀', name: 'Secret Red Room', detail: 'Someone is in trouble...', color: 'red' },
-  
   { icon: '🎁', name: 'Hidden Surprise', detail: 'Something is waiting for you.', color: 'yellow' },
 ]
 
@@ -92,6 +92,43 @@ function PixelCharacter({ character, name }) {
   )
 }
 
+const BIRTHDAY_BASE = `${import.meta.env.BASE_URL}assets/characters/GandalfHardcore Character Asset Pack/`
+
+const BIRTHDAY_CHARACTERS = {
+  ayesha: [
+    'Character skin colors/Female Skin1.png',
+    'Female Clothing/Boots.png',
+    'Female Clothing/Skirt.png',
+    'Female Clothing/Corset.png',
+    'Female Hair/Female Hair1.png',
+  ],
+  abdullah: [
+    'Character skin colors/Male Skin1.png',
+    'Male Clothing/Pants.png',
+    'Male Clothing/Shoes.png',
+    'Male Clothing/Shirt.png',
+    'Male Hair/Male Hair1.png',
+  ],
+}
+
+function BirthdayCharacter({ character, name }) {
+  return (
+    <div className={`birthday-character ${character}`}>
+      <div className="birthday-sprite">
+        {BIRTHDAY_CHARACTERS[character].map((file) => (
+          <i
+            key={file}
+            style={{
+              backgroundImage: `url("${encodeURI(BIRTHDAY_BASE + file)}")`,
+            }}
+          />
+        ))}
+      </div>
+      <span>{name}</span>
+    </div>
+  )
+}
+
 function App() {
   const [screen, setScreen] = useState('entrance')
   const [questionIndex, setQuestionIndex] = useState(0)
@@ -116,9 +153,9 @@ function App() {
       setQuestionIndex(questionIndex + 1)
       setSelectedAnswer(null)
     } else {
-  localStorage.setItem('quiz-done', '1')
-  setScreen('quiz-result')
-}
+      localStorage.setItem('quiz-done', '1')
+      setScreen('quiz-result')
+    }
   }
 
   function openQuiz() {
@@ -155,11 +192,12 @@ function App() {
   function returnToHub() {
     setScreen('hub')
   }
+
   if (screen === 'red-room') return <RedRoom onBack={returnToHub} />
-   
+
   if (screen === 'surprise') return <Surprise onBack={returnToHub} />
- 
-    return (
+
+  return (
     <main className="birthday-screen">
 
       {screen === 'entrance' && (
@@ -167,19 +205,9 @@ function App() {
           <p className="eyebrow">A LITTLE WORLD MADE FOR YOU</p>
 
           <div className="pixel-couple">
-            <div className="pixel-character ayesha">
-              <div className="character-hair"></div>
-              <div className="character-face">◡</div>
-              <div className="character-hoodie"></div>
-              <span className="character-name">Kuchupuchu</span>
-            </div>
+            <BirthdayCharacter character="ayesha" name="Kuchupuchu" />
             <div className="heart-between">♥</div>
-            <div className="pixel-character abdullah">
-              <div className="character-hair"></div>
-              <div className="character-face">◡</div>
-              <div className="character-hoodie"></div>
-              <span className="character-name">Tichu</span>
-            </div>
+            <BirthdayCharacter character="abdullah" name="Tichu" />
           </div>
 
           <p className="small-intro">HEY, KUCHUPUCHU!</p>
@@ -216,7 +244,7 @@ function App() {
                     ? openQuiz
                     : index === 1
                       ? openRedRoom
-                                           : () => setScreen('surprise')
+                      : () => setScreen('surprise')
                 }
               >
                 <span className="destination-icon">{place.icon}</span>

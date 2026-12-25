@@ -1,7 +1,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 
-const BASE = '/our-little-pixel-world/assets/characters/GandalfHardcore Character Asset Pack/'
+const BASE = `${import.meta.env.BASE_URL}assets/characters/GandalfHardcore Character Asset Pack/`
 
 const AYESHA = [
   'Character skin colors/Female Skin1.png',
@@ -161,8 +161,7 @@ function drawLion(ctx, x, y) {
 
 
 export function Surprise({ onBack }) {
-  const portrait = '/our-little-pixel-world/assets/birthday/couple-portrait.png'
-  const [celebrating, setCelebrating] = useState(false)
+  const portrait = `${import.meta.env.BASE_URL}assets/birthday/couple-portrait.png`
 
   const quizDone = localStorage.getItem('quiz-done') === '1'
   const redRoomDone = Number(localStorage.getItem('rr-count') || 0) > 0
